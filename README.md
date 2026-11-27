@@ -1,4 +1,10 @@
 # manimgl-skill
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![ManimGL](https://img.shields.io/badge/ManimGL-1.7.2-3B8C6E?style=flat-square)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-Plugin-D97757?style=flat-square&logo=claude&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/CI-check--references-2088FF?style=flat-square&logo=github&logoColor=white)
+
 **Do your project explain using manimgl skills**.   
 An agent skill for **ManimGL** — 3Blue1Brown's own Manim engine.
 
@@ -23,6 +29,61 @@ https://github.com/user-attachments/assets/37536ec2-60cd-4f03-b569-8ae09c0df91d
 https://github.com/user-attachments/assets/ce1f7e94-9c07-4027-b695-eb7ca70364bd
 
 
+
+## How it works
+
+The workflow `SKILL.md` prescribes for a new scene. The snapshot step exists so overlap, clipping and leftover mobjects are caught before a file is rendered.
+
+```mermaid
+flowchart LR
+    REQ["Request<br/>/manimgl:manimgl-video"] --> INIT["/manimgl:init<br/>(new project only)"]
+    INIT --> DOC["assets/doctor.py<br/>manimlib · ffmpeg · LaTeX · fonts<br/>--write-config"]
+    DOC --> ASK["One round of questions<br/>audience · idea · length · language · format"]
+    ASK --> OUT["Scene outline in prose"]
+    OUT --> AUTH["Author scene<br/>references/*.md<br/>(api-core · api-graphs · animations · patterns)"]
+    AUTH --> PRE["manimgl file.py Scene<br/>live preview, no -w"]
+    PRE --> SNAP["assets/snapshot.py<br/>PNG per beat"]
+    SNAP -->|"text overlap · clipped edges<br/>leftovers · Tex/TexText mix-up"| AUTH
+    SNAP --> LOW["-w -l<br/>low-quality file, judge timing"]
+    LOW --> HD["--hd / --uhd<br/>final render"]
+```
+
+## Folder structure
+
+```
+manimgl-skill/
+├── .claude-plugin/
+│   ├── plugin.json                    plugin manifest
+│   └── marketplace.json               marketplace entry
+├── .github/workflows/
+│   └── check-references.yml           CI: runs check_references.py on push, PR and weekly
+├── commands/
+│   └── init.md                        /manimgl:init — scaffold a project directory
+├── skills/manimgl-video/
+│   ├── SKILL.md                       entry point: CE/GL disambiguation, workflow, footguns
+│   ├── references/
+│   │   ├── api-core.md                Tex/Text, geometry, VGroup, positioning, colors, CJK
+│   │   ├── api-graphs.md              Axes, NumberPlane, function graphs, ValueTracker, updaters
+│   │   ├── animations.md              animation catalog, timing, lag_ratio, rate functions
+│   │   ├── cli-config.md              CLI flags, custom_config.yml, install traps per platform
+│   │   └── patterns.md                structuring a multi-beat scene, taken from rendered projects
+│   └── assets/
+│       ├── doctor.py                  environment check + custom_config.yml generator, stdlib only
+│       ├── snapshot.py                PNG of the scene at chosen animation indices
+│       ├── smoke_test.py              geometry + Text only, no LaTeX needed
+│       ├── equation_graph.py          Tex + Axes + ValueTracker
+│       └── templates/                 common.py helpers + project CLAUDE.md, used by /manimgl:init
+├── scripts/
+│   └── check_references.py            code-block names vs manimlib exports
+├── examples/
+│   └── gaussian_splatting.py          complete seven-beat scene written with the skill
+├── AGENTS.md                          pointers for Codex / Cursor / Copilot
+├── LICENSE
+└── .gitignore
+```
+
+`examples/gaussian_splatting.py` is a complete seven-beat scene written with the
+skill, kept as a reference for structure (see `references/patterns.md`).
 
 ## Which Manim do you have?
 
@@ -160,30 +221,6 @@ Non-Latin scripts need a platform-specific font and a different reveal animation
 (`Write` traces glyph outlines, which turns Hangul and Han characters into
 scribbles while it runs). The skill handles both; see
 [`references/api-core.md`](skills/manimgl-video/references/api-core.md).
-
-## What is in it
-
-```
-skills/manimgl-video/
-├─ SKILL.md                  entry point: CE/GL disambiguation, workflow, footguns
-├─ references/
-│  ├─ api-core.md            Tex/Text, geometry, VGroup, positioning, colors, CJK
-│  ├─ api-graphs.md          Axes, NumberPlane, function graphs, ValueTracker, updaters
-│  ├─ animations.md          animation catalog, timing, lag_ratio, rate functions
-│  ├─ cli-config.md          CLI flags, custom_config.yml, install traps per platform
-│  └─ patterns.md            structuring a multi-beat scene, taken from rendered projects
-└─ assets/
-   ├─ doctor.py              environment check + custom_config.yml generator, stdlib only
-   ├─ snapshot.py            PNG of the scene at chosen animation indices, for visual checks
-   ├─ templates/             common.py helpers + project CLAUDE.md, used by /manimgl:init
-   ├─ smoke_test.py          geometry + Text only — no LaTeX needed
-   └─ equation_graph.py      Tex + Axes + ValueTracker
-scripts/
-└─ check_references.py      code-block names vs manimlib exports; run by CI on push and weekly
-```
-
-`examples/gaussian_splatting.py` is a complete seven-beat scene written with the
-skill, kept as a reference for structure (see `references/patterns.md`).
 
 ## How it was built
 
